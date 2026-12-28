@@ -16,11 +16,26 @@ export default defineConfig({
       '@emotion/react',
       '@emotion/styled',
       '@flexmantra/ui-theme',
+      '@flexmantra/store',
+      'react-redux',
+      '@reduxjs/toolkit',
     ]
   })
   ],
   server: {
     port: 5000,
+  },
+  resolve: {
+    dedupe: [
+      'react',
+      'react-dom',
+      'react-router-dom',
+      '@mui/material',
+      '@emotion/react',
+      '@emotion/styled',
+      'react-redux',
+      '@reduxjs/toolkit',
+    ],
   },
   build: {
     target: 'esnext'

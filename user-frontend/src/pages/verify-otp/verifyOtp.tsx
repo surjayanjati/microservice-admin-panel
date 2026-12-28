@@ -1,5 +1,5 @@
 import { memo, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Alert,
   Box,
@@ -13,6 +13,13 @@ import {
 } from '@mui/material'
 import { useFormik } from 'formik'
 import { useToast } from '@flexmantra/ui-theme'
+import {
+  ACCESS_TOKEN_KEY,
+  STATIC_ACCESS_TOKEN,
+  setCredentials,
+  setStorageItem,
+  useAppDispatch,
+} from '@flexmantra/store'
 import Header from '../../modules/Header'
 import useSubmitHook from '../../hooks/useSubmit.hook'
 import { verifyOtpValidation, type VerifyOtpFormValues } from './validation/form.validation'
@@ -25,6 +32,8 @@ const OTP_LENGTH = 6
 function VerifyOtp() {
   const toast = useToast()
   const location = useLocation()
+  const navigate = useNavigate()
+  const dispatch = useAppDispatch()
   const email = (location.state as { email?: string } | null)?.email || 'your email'
   const inputRefs = useRef<Array<HTMLInputElement | null>>([])
   const { loading, error, submit } = useSubmitHook<IVerifyOtpResponse>()
@@ -36,7 +45,16 @@ function VerifyOtp() {
       try {
         const response = await submit(verifyOtpService.verifyOtp, email, values.otp)
         if (response?.success) {
+          const verifiedEmail = response.data?.email || email
+          setStorageItem(ACCESS_TOKEN_KEY, STATIC_ACCESS_TOKEN)
+          dispatch(
+            setCredentials({
+              user: { id: verifiedEmail, email: verifiedEmail },
+              token: STATIC_ACCESS_TOKEN,
+            }),
+          )
           toast.showToast(response.message, 'success')
+          navigate('/dashboard', { replace: true })
         } else {
           toast.showToast(response?.message || 'Invalid OTP code', 'error')
         }
